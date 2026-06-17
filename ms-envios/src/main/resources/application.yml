@@ -1,0 +1,14 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: ms-envios
+  datasource:
+    url: jdbc:postgresql://localhost:5434/envios_db
+    username: smartlogix
+    password: smartlogix123
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true

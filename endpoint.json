@@ -1,0 +1,268 @@
+{
+  "info": {
+    "name": "SmartLogix API",
+    "description": "Colección completa de endpoints SmartLogix. Ejecutar Login primero para obtener el JWT.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "smartlogix-2026"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8080", "type": "string" },
+    { "key": "jwt_token", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "1. Autenticacion",
+      "item": [
+        {
+          "name": "Registro usuario PYME",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/auth/registro", "host": ["{{base_url}}"], "path": ["api","auth","registro"] },
+            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Jesus Guzman\",\n  \"email\": \"empresa@pyme.cl\",\n  \"password\": \"123456\",\n  \"tipo\": \"PYME\",\n  \"rut\": \"76.123.456-7\",\n  \"empresa\": \"Distribuidora Sur Ltda.\",\n  \"region\": \"Metropolitana\"\n}", "options": { "raw": { "language": "json" } } }
+          }
+        },
+        {
+          "name": "Registro usuario ADMIN",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/auth/registro", "host": ["{{base_url}}"], "path": ["api","auth","registro"] },
+            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Administrador\",\n  \"email\": \"admin@smartlogix.cl\",\n  \"password\": \"admin123\",\n  \"tipo\": \"ADMIN\",\n  \"codigoAdmin\": \"admin123\"\n}", "options": { "raw": { "language": "json" } } }
+          }
+        },
+        {
+          "name": "Login (obtener JWT)",
+          "event": [{ "listen": "test", "script": { "exec": ["const b = pm.response.json();", "if(b.token){ pm.collectionVariables.set('jwt_token', b.token); console.log('Token guardado'); }"], "type": "text/javascript" } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/auth/login", "host": ["{{base_url}}"], "path": ["api","auth","login"] },
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"empresa@pyme.cl\",\n  \"password\": \"123456\"\n}", "options": { "raw": { "language": "json" } } }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Inventario",
+      "item": [
+        {
+          "name": "Listar productos",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwt_token}}" }],
+            "url": { "raw": "{{base_url}}/api/inventario/productos", "host": ["{{base_url}}"], "path": ["api","inventario","productos"] }
+          }
+        },
+        {
+          "name": "Buscar producto por ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwt_token}}" }],
+            "url": { "raw": "{{base_url}}/api/inventario/productos/1", "host": ["{{base_url}}"], "path": ["api","inventario","productos","1"] }
+          }
+        },
+        {
+          "name": "Crear producto",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwt_token}}" },{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/inventario/productos", "host": ["{{base_url}}"], "path": ["api","inventario","productos"] },
+            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Notebook HP\",\n  \"sku\": \"NB-HP-001\",\n  \"descripcion\": \"Notebook 15 pulgadas\",\n  \"precio\": 499990,\n  \"stockActual\": 50,\n  \"stockMinimo\": 5,\n  \"categoria\": \"Tecnologia\"\n}", "options": { "raw": { "language": "json" } } }
+          }
+        },
+        {
+          "name": "Actualizar producto",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwt_token}}" },{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/inventario/productos/1", "host": ["{{base_url}}"], "path": ["api","inventario","productos","1"] },
+            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Notebook HP Pro\",\n  \"sku\": \"NB-HP-001\",\n  \"descripcion\": \"Notebook actualizado\",\n  \"precio\": 549990,\n  \"stockActual\": 45,\n  \"stockMinimo\": 5,\n  \"categoria\": \"Tecnologia\"\n}", "options": { "raw": { "language": "json" } } }
+          }
+        },
+        {
+          "name": "Eliminar producto",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwt_token}}" }],
+            "url": { "raw": "{{base_url}}/api/inventario/productos/1", "host": ["{{base_url}}"], "path": ["api","inventario","productos","1"] }
+          }
+        },
+        {
+          "name": "Reservar stock",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwt_token}}" }],
+            "url": { "raw": "{{base_url}}/api/inventario/productos/NB-HP-001/reservar?cantidad=2", "host": ["{{base_url}}"], "path": ["api","inventario","productos","NB-HP-001","reservar"], "query": [{ "key": "cantidad", "value": "2" }] }
+          }
+        },
+        {
+          "name": "Liberar stock",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwt_token}}" }],
+            "url": { "raw": "{{base_url}}/api/inventario/productos/NB-HP-001/liberar?cantidad=2", "host": ["{{base_url}}"], "path": ["api","inventario","productos","NB-HP-001","liberar"], "query": [{ "key": "cantidad", "value": "2" }] }
+          }
+        },
+        {
+          "name": "Alertas stock bajo",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwt_token}}" }],
+            "url": { "raw": "{{base_url}}/api/inventario/alertas/stock-bajo", "host": ["{{base_url}}"], "path": ["api","inventario","alertas","stock-bajo"] }
+          }
+        },
+        {
+          "name": "Historial alertas (Singleton)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwt_token}}" }],
+            "url": { "raw": "{{base_url}}/api/inventario/alertas/historial", "host": ["{{base_url}}"], "path": ["api","inventario","alertas","historial"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Pedidos",
+      "item": [
+        {
+          "name": "Listar pedidos",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwt_token}}" }],
+            "url": { "raw": "{{base_url}}/api/pedidos", "host": ["{{base_url}}"], "path": ["api","pedidos"] }
+          }
+        },
+        {
+          "name": "Buscar pedido por ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwt_token}}" }],
+            "url": { "raw": "{{base_url}}/api/pedidos/1", "host": ["{{base_url}}"], "path": ["api","pedidos","1"] }
+          }
+        },
+        {
+          "name": "Crear pedido - ECONOMICO (Facade + Strategy + Kafka)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwt_token}}" },{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/pedidos", "host": ["{{base_url}}"], "path": ["api","pedidos"] },
+            "body": { "mode": "raw", "raw": "{\n  \"emailCliente\": \"empresa@pyme.cl\",\n  \"direccionEntrega\": \"Av. Providencia 123, Santiago\",\n  \"region\": \"Metropolitana\",\n  \"tipoEnvio\": \"ECONOMICO\",\n  \"items\": [\n    {\n      \"sku\": \"NB-HP-001\",\n      \"nombre\": \"Notebook HP\",\n      \"cantidad\": 2,\n      \"precioUnitario\": 499990\n    }\n  ]\n}", "options": { "raw": { "language": "json" } } }
+          }
+        },
+        {
+          "name": "Crear pedido - RAPIDO (Strategy Rapido)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwt_token}}" },{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/pedidos", "host": ["{{base_url}}"], "path": ["api","pedidos"] },
+            "body": { "mode": "raw", "raw": "{\n  \"emailCliente\": \"empresa@pyme.cl\",\n  \"direccionEntrega\": \"Av. Apoquindo 456\",\n  \"region\": \"Metropolitana\",\n  \"tipoEnvio\": \"RAPIDO\",\n  \"items\": [\n    {\n      \"sku\": \"NB-HP-001\",\n      \"nombre\": \"Notebook HP\",\n      \"cantidad\": 1,\n      \"precioUnitario\": 499990\n    }\n  ]\n}", "options": { "raw": { "language": "json" } } }
+          }
+        },
+        {
+          "name": "Crear pedido - REGIONAL (Strategy Regional)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwt_token}}" },{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/pedidos", "host": ["{{base_url}}"], "path": ["api","pedidos"] },
+            "body": { "mode": "raw", "raw": "{\n  \"emailCliente\": \"empresa@pyme.cl\",\n  \"direccionEntrega\": \"Av. del Mar 789, Punta Arenas\",\n  \"region\": \"Magallanes\",\n  \"tipoEnvio\": \"REGIONAL\",\n  \"items\": [\n    {\n      \"sku\": \"NB-HP-001\",\n      \"nombre\": \"Notebook HP\",\n      \"cantidad\": 1,\n      \"precioUnitario\": 499990\n    }\n  ]\n}", "options": { "raw": { "language": "json" } } }
+          }
+        },
+        {
+          "name": "Actualizar estado pedido",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwt_token}}" }],
+            "url": { "raw": "{{base_url}}/api/pedidos/1/estado?estado=ENTREGADO", "host": ["{{base_url}}"], "path": ["api","pedidos","1","estado"], "query": [{ "key": "estado", "value": "ENTREGADO" }] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Envios",
+      "item": [
+        {
+          "name": "Listar envios",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwt_token}}" }],
+            "url": { "raw": "{{base_url}}/api/envios", "host": ["{{base_url}}"], "path": ["api","envios"] }
+          }
+        },
+        {
+          "name": "Seguimiento por pedido",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwt_token}}" }],
+            "url": { "raw": "{{base_url}}/api/envios/seguimiento/1", "host": ["{{base_url}}"], "path": ["api","envios","seguimiento","1"] }
+          }
+        },
+        {
+          "name": "Asignar transportista (Strategy)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwt_token}}" }],
+            "url": { "raw": "{{base_url}}/api/envios/asignar?pedidoId=1&direccion=Av.Providencia123&tipoEnvio=RAPIDO&region=Metropolitana&pesoKg=5.0", "host": ["{{base_url}}"], "path": ["api","envios","asignar"], "query": [{ "key": "pedidoId", "value": "1" },{ "key": "direccion", "value": "Av.Providencia123" },{ "key": "tipoEnvio", "value": "RAPIDO" },{ "key": "region", "value": "Metropolitana" },{ "key": "pesoKg", "value": "5.0" }] }
+          }
+        },
+        {
+          "name": "Actualizar estado envio",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwt_token}}" }],
+            "url": { "raw": "{{base_url}}/api/envios/1/estado?estado=ENTREGADO", "host": ["{{base_url}}"], "path": ["api","envios","1","estado"], "query": [{ "key": "estado", "value": "ENTREGADO" }] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Flujo Completo (Demo)",
+      "item": [
+        {
+          "name": "PASO 1 - Login",
+          "event": [{ "listen": "test", "script": { "exec": ["const b = pm.response.json();", "if(b.token){ pm.collectionVariables.set('jwt_token', b.token); }"], "type": "text/javascript" } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/auth/login", "host": ["{{base_url}}"], "path": ["api","auth","login"] },
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"empresa@pyme.cl\",\n  \"password\": \"123456\"\n}", "options": { "raw": { "language": "json" } } }
+          }
+        },
+        {
+          "name": "PASO 2 - Crear producto",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwt_token}}" },{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/inventario/productos", "host": ["{{base_url}}"], "path": ["api","inventario","productos"] },
+            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Notebook Demo\",\n  \"sku\": \"NB-DEMO-001\",\n  \"descripcion\": \"Producto para demo\",\n  \"precio\": 499990,\n  \"stockActual\": 50,\n  \"stockMinimo\": 5,\n  \"categoria\": \"Tecnologia\"\n}", "options": { "raw": { "language": "json" } } }
+          }
+        },
+        {
+          "name": "PASO 3 - Crear pedido (Facade + Strategy + Kafka + Observer)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwt_token}}" },{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/pedidos", "host": ["{{base_url}}"], "path": ["api","pedidos"] },
+            "body": { "mode": "raw", "raw": "{\n  \"emailCliente\": \"empresa@pyme.cl\",\n  \"direccionEntrega\": \"Av. Providencia 123\",\n  \"region\": \"Metropolitana\",\n  \"tipoEnvio\": \"ECONOMICO\",\n  \"items\": [\n    {\n      \"sku\": \"NB-DEMO-001\",\n      \"nombre\": \"Notebook Demo\",\n      \"cantidad\": 2,\n      \"precioUnitario\": 499990\n    }\n  ]\n}", "options": { "raw": { "language": "json" } } }
+          }
+        },
+        {
+          "name": "PASO 4 - Ver envio asignado (Strategy)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwt_token}}" }],
+            "url": { "raw": "{{base_url}}/api/envios", "host": ["{{base_url}}"], "path": ["api","envios"] }
+          }
+        },
+        {
+          "name": "PASO 5 - Ver alertas Singleton",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwt_token}}" }],
+            "url": { "raw": "{{base_url}}/api/inventario/alertas/historial", "host": ["{{base_url}}"], "path": ["api","inventario","alertas","historial"] }
+          }
+        }
+      ]
+    }
+  ]
+}
